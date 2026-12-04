@@ -3,8 +3,32 @@
 #include "yogurtlib/api.hpp"
 
 extern yogurt::Drivetrain drivetrain;
+extern yogurt::UI uiobject;
 extern pros::adi::DigitalOut toggle;
 extern pros::adi::DigitalOut claw;
+
+extern pros::Controller master;
+extern pros::MotorGroup r_motors;
+extern pros::MotorGroup l_motors;
+extern pros::MotorGroup winch;
+extern pros::MotorGroup toggles;
+
+extern pros::adi::DigitalOut claw;
+
+// Sensors
+extern pros::Imu imu1;
+extern pros::Imu imu2;
+extern pros::Imu imu3;
+
+
+extern pros::Rotation vert;
+extern pros::Rotation horz;
+// WINCH Rotation
+extern pros::Rotation liftEnc;
+
+extern pros::Distance clawdist;
+
+extern pros::Optical colour;
 
 extern bool liftPIDOn;
 extern int liftPIDTarget;
@@ -14,25 +38,8 @@ extern const int liftSpeed;
 extern bool autoToggleOn;
 extern bool autoClawOn;
 
+extern uint32_t startTime;
 
-inline void endPrint(yogurt::MotionResult result) {
-    std::cout << yogurt::entostr(result) << '\n';
-    yogurt::Pose p = drivetrain.getPose();
-    std::cout << p.x << ' ';
-    std::cout << p.y << ' ';
-    std::cout << p.theta << '\n';
-}
 void lift();
-
-enum ToggleColour {
-    BLUE,
-    RED
-};
-
-inline double liftPercent(double per) {
-    return per * liftMax / 100.0;
-}
-
-extern ToggleColour TOGGLE_COLOUR;
 
 extern void liftHome();

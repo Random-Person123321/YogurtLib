@@ -1,5 +1,5 @@
 #include "yogurtlib/api.hpp"
-#include "globals.hpp"
+#include "autons.hpp"
 
 void rightRed() {
     drivetrain.setPose(yogurt::Pose{62.0, 0.0, 0.0});

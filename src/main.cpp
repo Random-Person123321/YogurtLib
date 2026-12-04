@@ -1,210 +1,21 @@
 #include "main.h"
 #include "yogurtlib/api.hpp"
-#include "yogurtlib/misc.hpp"
+
 #include "globals.hpp"
+#include "helpers.hpp"
 #include "autons.hpp"
 
-//Just to help tie the different pieces of the library together
-//Drivetrain is core library code
-//UI & MCL is optional code the user can choose to include
-yogurt::UI uiobject;
-
-pros::Controller master (CONTROLLER_MASTER);
-pros::MotorGroup r_motors ({-20, 19});
-pros::MotorGroup l_motors ({-17, 18});
-pros::MotorGroup winch ({-15, 16});
-pros::MotorGroup toggles ({-14, 13});
-
-pros::adi::DigitalOut claw ('H');
-pros::adi::DigitalOut rake ('G');
-
-yogurt::DriveMotors dm (&l_motors, &r_motors, 2.75);
-
-// Sensors
-pros::Imu imu1(1);
-pros::Imu imu2(2);
-pros::Imu imu3(3);
-yogurt::IMU imus({&imu1, &imu2, &imu3});
-
-pros::Rotation vert(-4);
-pros::Rotation horz(5);
-// WINCH Rotation
-pros::Rotation liftEnc(-11);
-
-pros::Distance clawdist(10);
-
-pros::Optical colour(12);
-
-
-yogurt::OdomSensors odometry(&vert, 1.99, 0.3848, &horz, 1.99, -4.8545, imus, nullptr, nullptr, nullptr, nullptr, 0.0, 0.0, 0.0, 0.0);
-yogurt::ControllerSettings forwards(620.0, 0.0, 18.0, 2.0, 0.75, 1.0, 250);
-yogurt::ControllerSettings turning(220.0, 0.0, 10.0, 2.0, 0.75, 8.0, 250); //0.75 tol, 13kd
-yogurt::ControllerSettings swings(320.0, 0.0, 24.5, 2.0, 0.75, 8.0, 250);
-
-yogurt::Drivetrain drivetrain(dm, odometry, forwards, turning, swings);
-
 uint32_t startTime;
+ToggleColour TOGGLE_COLOUR = ToggleColour::RED;
+const int liftMax = 325000;
 
-
-
-ToggleColour TOGGLE_COLOUR = ToggleColour::BLUE;
-
-bool toggleOn = false;
-bool liftPIDOn = false;
-int liftPIDTarget = 0;
-const int liftMax = 255648;
-const int liftSpeed = 1500; //350, 500
-// yogurt::PID liftPID(9, 1.52, 13.3, 10.0);
+const int liftSpeed = 1500;
 yogurt::PID liftPID(60.0, 0.0, 0.0, 10.0);
-
-void lift() {
-    liftPID.reset();
-     // yogurt::PID liftPID(1.6, 0.0, 0.01, 2.0);
-    double prevLift = 0.0;
-    int cnt = 0;
-    bool settled = false;
-    while (true) {
-        if (!liftPIDOn) {pros::delay(20); continue; }
-        int currentEnc = liftEnc.get_position();
-        liftPIDTarget = std::clamp(liftPIDTarget, 0, liftMax);
-        int setPoint = std::clamp(liftPIDTarget, currentEnc - 20000, currentEnc + 20000);
-        double liftErr = (setPoint - currentEnc) / 100.0;
-        double a = std::fabs(liftErr);
-        if (!settled && a < 5.0) settled = true; //5 degrees of tolerance
-        if (settled && a > 10.0) settled = false;
-        if (settled) {liftErr = 0.0; prevLift = 0.0; } // Tolerance
-        
-        double liftOut = liftPID.calculateError(liftErr, 0.02);
-        double kS = liftErr > 0 ? 2500.0 : 1500.0;
-        if(liftErr != 0) liftOut += std::copysign(kS, liftErr);
-        if (liftErr < 0) liftOut *= 0.6667;
-        liftOut = std::clamp(liftOut, -12000.0, 12000.0);
-        liftOut = yogurt::Drivetrain::slew(liftOut, prevLift, 1500.0);
-        prevLift = liftOut;
-        
-        cnt++;
-        if (cnt == 10) {
-            cnt = 0;
-            // printf("Tar: %d, Enc: %d, Err: %d, Out: %.1lf\n", liftPIDTarget, currentEnc, liftErr, liftOut);
-            // printf("Tar: %d\n", currentEnc);
-            // auto current = winch.get_current_draw_all();
-            // auto vel = winch.get_actual_velocity_all();
-            // printf("Vel:%.1lf ", (vel[0] + vel[1]) / 2);
-            // printf("mA:%d\n",(current[0] + current[1]) / 2);
-            fflush(stdout);
-        }
-        // std::cout << liftErr << " " << liftOut << '\n'
-        // printf("%d,%d,%.1f,%.1f\n", liftPIDTarget, currentEnc, liftErr, liftOut);
-        winch.move_voltage(liftOut);
-        if (!toggleOn) toggles.move_voltage(liftOut);
-        pros::delay(20);
-    }
-}
-
-void liftHome() {
-    winch.set_brake_mode_all(pros::E_MOTOR_BRAKE_BRAKE);
-    toggles.set_brake_mode_all(pros::E_MOTOR_BRAKE_BRAKE);
-    int time = 0;
-    int cnt = 0;
-    winch.move_voltage(12000);
-    toggles.move_voltage(12000);
-    while (time < 2500) {
-        auto current = winch.get_current_draw_all();
-        auto vel = winch.get_actual_velocity_all();
-        if ((current[0] + current[1]) / 2 > 2200 &&
-        (vel[0] + vel[1]) / 2 < 20){
-            liftEnc.set_position(liftMax);
-            printf("Homing Done\n");
-            return;
-        }
-        cnt++;
-        if (cnt == 20) {
-            printf("%d\n", (current[0] + current[1]) / 2);
-            printf("%.1lf\n", (vel[0] + vel[1]) / 2);
-            cnt = 0;
-        }
-        pros::delay(10);
-        time += 10;
-    }
-    printf("Homing TIMEOUT\n");
-}
-bool useAutoClaw = true;
-
-
-bool autoClaw = false;
-bool autoClawOn = false;
-bool vibratefunc = true;
-void autoClawTask() {
-    while(true) {
-        if (!autoClawOn) {pros::delay(20); continue; }
-        double dist = clawdist.get_distance();
-        if (dist <= 50.0 /*&& !master.get_digital(DIGITAL_R2)*/) { //35
-            autoClaw = true;
-
-            if (vibratefunc){
-                master.rumble( "...");
-                vibratefunc = false;
-
-            }
-        }
-        else {
-            autoClaw = false;
-            vibratefunc = true; 
-        }
-        if (pros::competition::is_autonomous()) {
-            if (autoClaw) claw.set_value(false);
-        }
-        pros::delay(20);
-    }
-}
-
-
-bool autoToggleOn = false;
-void autoToggle() {
-    double reading = colour.get_hue();
-    while(true) {
-        if (!autoToggleOn) {toggleOn = 0; pros::delay(20); continue; }
-        if(master.get_digital(DIGITAL_Y) || pros::competition::is_autonomous()) {
-            colour.set_led_pwm(50);
-            reading = colour.get_hue();
-            if (TOGGLE_COLOUR == ToggleColour::BLUE){
-                double target = (180 + 240) / 2;
-                if (std::fabs(yogurt::angleDiffDeg(target, reading)) > 30) {
-                    toggles.move_voltage(-7800);
-                    toggleOn = 1;
-                }
-                else { /*pros::delay(150);*/ toggles.move_voltage(0); toggleOn = 0; }
-            }
-            else {
-                if (std::fabs(yogurt::angleDiffDeg(7.0, reading)) >  10) {
-                    toggles.move_voltage(-7800);
-                    toggleOn = 1;
-                }
-                else {/*pros::delay(150);*/ toggles.move_voltage(0); toggleOn = 0; }
-            }
-        } 
-        else {
-            colour.set_led_pwm(0);
-            toggleOn = 0;
-        }
-        pros::delay(20);
-    }
-}
-
-void raiseLift() {
-    winch.move_voltage(12000);
-    toggles.move_voltage(12000);
-    pros::delay(400);
-    winch.move_voltage(0);
-    toggles.move_voltage(0);
-}
 
 void classInit() {
     // drivetrain.setHeadingCorrectionGains(25.0, 0.0, 0.0, 3.0);
-    drivetrain.setHeadingCorrectionGains(140.0, 0.0, 6.5, 2.0); //x120
+    drivetrain.setHeadingCorrectionGains(235.0, 0.0, 10.0, 2.0); //x120
     drivetrain.setBoomerangSettleGains({}, {});
-    uiobject.auton_list.push_back({"R Right 2 P", "S:/UI/pathimgs/RedRight2Pin.bin", true});
-    uiobject.auton_list.push_back({"B Right 2 P", "S:/UI/pathimgs/BlueRight2Pin.bin", false});
     drivetrain.onCalibrated.push_back([](yogurt::Drivetrain& dt) {uiobject.screen_init(dt); });
     drivetrain.odom.imus.setScale(0, 0.9976645);
     drivetrain.odom.imus.setScale(1, 1.0004675);
@@ -220,13 +31,13 @@ void classInit() {
 
 void initialize() { //INIT SHOULD GO HERE!
     pros::Task toggleTask(autoToggle);
-    pros::Task liftTask(lift);
     pros::Task clawtask(autoClawTask);
     classInit();
     colour.set_led_pwm(0);
     liftEnc.set_data_rate(5);
     claw.set_value(false);
-    liftHome();
+    // liftHome();
+    pros::Task liftTask(lift);
 }
 
 
@@ -260,51 +71,23 @@ void competition_initialize() {}
  * from where it left off.
  */
 
-void debug() {
-    while (true) {
-        yogurt::Pose p = drivetrain.getPose();
-        // printf("(X: %.1lf, Y: %.1lf, H: %.1lf, MU1: %.1lf, MU2: %.1lf, MU3: %.1lf)\n", p.x, p.y, p.theta, drivetrain.odom.imus.sensors[0]->get_heading(), drivetrain.odom.imus.sensors[1]->get_heading(), drivetrain.odom.imus.sensors[2]->get_heading());
-        printf("(X: %.1lf, Y: %.1lf, H: %.1lf, T: %d) ", p.x, p.y, p.theta, pros::millis() - startTime);
-
-        std::vector<double> raw = winch.get_position_all();
-        double avg = 0.0;
-        for (int i = 0; i < raw.size(); i++){
-            avg += raw[i];
-        }
-        avg = avg / raw.size();
-        printf("Enc: %.1lf\n", avg);
-
-        pros::delay(200);
-    }
-}
-
-yogurt::Pose yogurt::Drivetrain::getUnwrappedPose() const {
-    poseMutex.take();
-    Pose p = pose;
-    poseMutex.give();
-    return p;
-}
 
 void autonomous() {
     yogurt::MotionResult result;
     pros::Task task(debug);
     startTime = pros::millis();
-    // drivetrain.driveStraight(12.0, 1000);
-    // drivetrain.turnToHeading(300.0, 1000, {.dir = yogurt::TurnDirection::CLOCKWISE});
-    // result = drivetrain.turnToHeading(180.0, 6000.0);
-    // std::cout << yogurt::entostr(result);
-    // result = drivetrain.turnToHeading(90.0, 6000.0);
-    // std::cout << yogurt::entostr(result);
-    int auton = uiobject.selected_auto;
-    // switch(auton){
-    //     case 0 : rightRed(); break;
-    //     case 1 : rightBlue(); break;
-    // rightRedOne();
-    rightBlueOne();
+    // drivetrain.tuneOffset();
     // rightBlueOne();
-    // }
+    liftPIDOn = false;
+    result = drivetrain.driveStraight(24.0, 2000);
+    endPrint(result);
 }
-
+//-0.244
+// Horizontal Offset: -5.666
+//ertical Offset: -0.263
+// Horizontal Offset: -5.668
+// Vertical Offset: -0.241
+// Horizontal Offset: -5.632
 /**
  * Runs the operator control code. This function will be started in its own task
  * with the default priority and stack size whenever the robot is enabled via
@@ -325,17 +108,18 @@ void opcontrol() {
     liftPIDOn = true;
     autoClawOn = true;
     autoToggleOn = true;
-    // liftPIDOn = false;
+
     // liftPIDTarget = 112984;
     
     
     // bool LastYButtonPressed = false;
     // bool lastBButonPressed = false;
-    bool lastR1ButonPressed = false;
+    bool lastR1ButtonPressed = false;
     bool lastR2ButonPressed = false;
     bool LastRButtonPressed = false;
     bool rakeMode = false;
-    bool clawClose = true;
+
+    bool driveIntent = false;
     bool lastClawState = false;
 
     int cnt = 0;
@@ -358,53 +142,33 @@ void opcontrol() {
                 // winch.move_voltage(0);
                 // toggles.move_voltage(toggleOn? -8200 : 0);
             }
-
-            bool CurrentRButton = master.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT);
-            if (CurrentRButton and !LastRButtonPressed) {
-                rakeMode = !rakeMode;
-                rake.set_value(rakeMode);
-            }
-            LastRButtonPressed = CurrentRButton;// Updates so it doesn't toggle back and force next loop
-
+            
             // bool currentBButton = master.get_digital(DIGITAL_B);
             // if (currentBButton && lastBButonPressed != currentBButton) {
             //     clawClose = !clawClose;
             // }
             // lastBButonPressed = currentBButton;
+
+            // CLAW LOGIC
+            
             bool currentR1Button = master.get_digital(DIGITAL_R1);
-            if (currentR1Button && lastR1ButonPressed != currentR1Button) {
+            if (currentR1Button && lastR1ButtonPressed != currentR1Button) {
                 autoClawOn = true;
-                clawClose = !clawClose;
-            }
-            lastR1ButonPressed = currentR1Button;
-            int print = -1;
-            if (autoClawOn && autoClaw && clawClose) { // If they both agree to close, then close
-                print = 0;
-                // claw.set_value(false); //false is close, true is open
-                
-                // if (lastClawState) {
-                //     print = 1;
-                //     raiseLift(); 
-                //     pros::delay(10);
-                // }
+                driveIntent = !driveIntent; //eric y update it so driver doesnt auto open claw
                 lastClawState = false;
             }
-            else if (autoClawOn && autoClaw && !clawClose) { 
-                // claw.set_value(true); // If the user wants it open, they get it
-                print = 2;
-                lastClawState = true;
-            }
-            else if (autoClawOn && !autoClaw && !clawClose) {/*claw.set_value(true);*/ lastClawState = true; print = 3; } // same as previus
+            lastR1ButtonPressed = currentR1Button;
 
             bool currentR2Button = master.get_digital(DIGITAL_R2);
             if (currentR2Button && lastR2ButonPressed != currentR2Button) {
-                autoClawOn = false;
-                lastClawState = !lastClawState;
-                // claw.set_value(lastClawState);
+                autoClawOn = false; // Turn off the auto claw
+                lastClawState = !lastClawState; // Ensure that the next loop doesnt rember a pin that is no longer there
             }
             lastR2ButonPressed = currentR2Button;
-
+            // If using auto Claw and detects in front, clamp
+            if (autoClawOn && autoClawDetect && driveIntent) lastClawState = true; // If the auto claw is on and it sees stuff, close it
             claw.set_value(lastClawState);
+
         if (++cnt % 40 == 0) {
             auto current = winch.get_current_draw_all();
             auto vel = winch.get_actual_velocity_all();
