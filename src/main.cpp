@@ -14,8 +14,8 @@ yogurt::PID liftPID(60.0, 0.0, 0.0, 10.0);
 
 void classInit() {
     // drivetrain.setHeadingCorrectionGains(25.0, 0.0, 0.0, 3.0);
-    drivetrain.setHeadingCorrectionGains(235.0, 0.0, 10.0, 2.0); //x120
-    drivetrain.setBoomerangSettleGains({}, {});
+    drivetrain.setHeadingCorrectionGains(235.0, 0.0, 11.0, 2.0); //x120
+    drivetrain.setBoomerangSettleGains({0.5, 2.5, 250}, {0.75, 8.0, 250});
     drivetrain.onCalibrated.push_back([](yogurt::Drivetrain& dt) {uiobject.screen_init(dt); });
     drivetrain.odom.imus.setScale(0, 0.9976645);
     drivetrain.odom.imus.setScale(1, 1.0004675);
@@ -79,7 +79,8 @@ void autonomous() {
     // drivetrain.tuneOffset();
     // rightBlueOne();
     liftPIDOn = false;
-    result = drivetrain.driveStraight(24.0, 2000);
+    // result = drivetrain.driveStraight(24.0, 2000);
+    result = drivetrain.boomerang(24, 24, 0.0, 2500, {.lead = 0.6, .curveK = 10000, .closeDist = 5.0}); 
     endPrint(result);
 }
 //-0.244

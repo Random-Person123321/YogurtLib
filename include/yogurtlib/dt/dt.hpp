@@ -495,7 +495,7 @@ public:
      * @param maxVolt maximum speed in mV (0 - 12000) the robot can acclerate to during the motion
      * @param minVolt the minimum speed in mV the robot will slow down to when decelerating
      * @param lead how far to project the carrot point behind the target point (between 0 and 1)
-     * @param curveK how much to slow down for curving
+     * @param curveK how much to slow down for curving, the max voltage per square root inch of the radius of the arc the robot is traveling
      * @param closeDist how close to the desired pose the robot will start a drive directly towards it
      * @param reversed if the front or back of the robot should turn to face the point (True = back, false = front)
      * @param earlyExitRange how close the the end a motion chain can be activated, Both this and minVolt need values for a chain to be executed

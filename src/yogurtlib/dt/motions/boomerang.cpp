@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "yogurtlib/dt/dt.hpp"
 #include "yogurtlib/misc.hpp"
 using namespace yogurt;
