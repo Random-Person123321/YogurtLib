@@ -165,7 +165,7 @@ struct BoomParams {
 struct DriveToPointParams {
     double maxVolt = -1.0;
     double minVolt = 0.0;
-    bool usePurePursuit = true; 
+    bool usePurePursuit = false; 
     bool reversed = false;
     double earlyExitRange = 0.0;
     double slewRate = -1.0;
@@ -175,7 +175,7 @@ struct DriveToPointParams {
 struct DriveToPoseParams {
     double maxVolt = -1.0;
     double minVolt = 0.0;
-    bool usePurePursuit = true;
+    bool usePurePursuit = false;
     bool reversed = false;
     double earlyExitRange = 0.0;
     double slewRate = -1.0;

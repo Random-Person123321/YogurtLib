@@ -27,7 +27,6 @@ inline double liftPercent(double per) {
     return per * liftMax / 100.0;
 }
 
-extern bool useAutoClaw;
 extern bool autoClawDetect;
 extern bool autoClawOn;
 extern bool vibratefunc;   //Alan vibrate func

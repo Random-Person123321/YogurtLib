@@ -35,7 +35,7 @@ void initialize() { //INIT SHOULD GO HERE!
     classInit();
     colour.set_led_pwm(0);
     liftEnc.set_data_rate(5);
-    claw.set_value(false);
+    claw.set_value(true);
     // liftHome();
     pros::Task liftTask(lift);
 }
@@ -76,12 +76,11 @@ void autonomous() {
     yogurt::MotionResult result;
     pros::Task task(debug);
     startTime = pros::millis();
-    // drivetrain.tuneOffset();
-    // rightBlueOne();
     liftPIDOn = false;
+    leftBlue();
     // result = drivetrain.driveStraight(24.0, 2000);
-    result = drivetrain.boomerang(24, 24, 0.0, 2500, {.lead = 0.6, .curveK = 10000, .closeDist = 5.0}); 
-    endPrint(result);
+    // result = drivetrain.boomerang(24, 24, 0.0, 2500, {.lead = 0.6, .curveK = 10000, .closeDist = 5.0}); 
+    // endPrint(result);
 }
 //-0.244
 // Horizontal Offset: -5.666
@@ -103,7 +102,7 @@ void autonomous() {
  * task, not resume it from where it left off.
  */
 void opcontrol() {
-    // pros::Task task(debug);
+    pros::Task task(debug);
     // liftHome();
 
     liftPIDOn = true;

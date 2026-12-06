@@ -7,7 +7,6 @@ bool autoToggleOn = false;
 bool liftPIDOn = false;
 int liftPIDTarget = 0;
 
-bool useAutoClaw = true;
 bool autoClawDetect = false;
 bool autoClawOn = false;
 bool vibratefunc = true;
@@ -49,7 +48,7 @@ void lift() {
             fflush(stdout);
         }
         // std::cout << liftErr << " " << liftOut << '\n'
-        printf("%d,%d,%.1f,%.1f\n", liftPIDTarget, currentEnc, liftErr, liftOut);
+        // printf("%d,%d,%.1f,%.1f\n", liftPIDTarget, currentEnc, liftErr, liftOut);
         winch.move_voltage(liftOut);
         if (!toggleOn) toggles.move_voltage(liftOut);
         pros::delay(20);
@@ -99,6 +98,7 @@ void autoClawTask() {
         double dist = clawdist.get_distance();
         if (dist <= 90.0 && dist >= 55/*&& !master.get_digital(DIGITAL_R2)*/) {
             autoClawDetect = true;
+            if (pros::competition::is_autonomous()) claw.set_value(true);
             if (vibratefunc) { 
                 master.rumble( ".-");
                 vibratefunc = false;
@@ -108,9 +108,9 @@ void autoClawTask() {
             autoClawDetect = false;
             vibratefunc = true; 
         }
-        if (pros::competition::is_autonomous()) {
-            if (autoClawDetect) claw.set_value(true);
-        }
+        // if (pros::competition::is_autonomous()) {
+        //     if (autoClawDetect) claw.set_value(true);
+        // }
         pros::delay(20);
     }
 }
