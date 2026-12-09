@@ -261,8 +261,8 @@ public:
     double swingKsThreshold = 1.5;
 
     double boomerangCloseMinVolt = 5670.0;
-    double driveToMinVolt = 3000.0; // This is the default minimum speed for chaining in between the turn and drive functions in driveTo
-    std::pair<double, double> driveToEarlyExit = {7.0, 4.0}; // This is the default chaining values for: turn, drive in the driveTo functions
+    double driveToMinVolt = 0.0; // This is the default minimum speed for chaining in between the turn and drive functions in driveTo; tune as needed
+    std::pair<double, double> driveToEarlyExit = {0.0, 0.0}; // This is the default chaining values for: turn, drive in the driveTo functions; tune as needed
 
     // Stillness detection - the criterias for the code to assume the robot to be still when learning the bias of each IMU
     // Inches per cycle(10ms) a trackingwheel may move to be considered stil, 

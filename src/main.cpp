@@ -77,7 +77,8 @@ void autonomous() {
     pros::Task task(debug);
     startTime = pros::millis();
     liftPIDOn = false;
-    leftBlue();
+    // leftBlue();
+    skills();
     // result = drivetrain.driveStraight(24.0, 2000);
     // result = drivetrain.boomerang(24, 24, 0.0, 2500, {.lead = 0.6, .curveK = 10000, .closeDist = 5.0}); 
     // endPrint(result);

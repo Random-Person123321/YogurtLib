@@ -10,3 +10,5 @@ void old();
 void leftBlue();
 void rightBlue();
 void rightBlueOne();
+
+void skills();
