@@ -151,7 +151,7 @@ void debug() { // Debug taks
     while (true) {
         yogurt::Pose p = drivetrain.getPose();
         // printf("(X: %.1lf, Y: %.1lf, H: %.1lf, MU1: %.1lf, MU2: %.1lf, MU3: %.1lf)\n", p.x, p.y, p.theta, drivetrain.odom.imus.sensors[0]->get_heading(), drivetrain.odom.imus.sensors[1]->get_heading(), drivetrain.odom.imus.sensors[2]->get_heading());
-        printf("(X: %.1lf, Y: %.1lf, H: %.1lf, T: %d) ", p.x, p.y, p.theta, pros::millis() - startTime);
+        printf("(X:%.1lf,Y:%.1lf,H:%.1lf,T:%d)", p.x, p.y, p.theta, pros::millis() - startTime);
 
         std::vector<double> raw = winch.get_position_all();
         double avg = 0.0;
@@ -159,7 +159,7 @@ void debug() { // Debug taks
             avg += raw[i];
         }
         avg = avg / raw.size();
-        printf("Enc: %.1lf\n", avg);
+        printf("Enc:%.1lf\n", avg);
 
         pros::delay(200);
     }
