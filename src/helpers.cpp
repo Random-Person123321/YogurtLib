@@ -126,14 +126,14 @@ void autoToggle() {
             if (TOGGLE_COLOUR == ToggleColour::BLUE){
                 double target = (180 + 240) / 2;
                 if (std::fabs(yogurt::angleDiffDeg(target, reading)) > 30) {
-                    toggles.move_voltage(-7800);
+                    toggles.move_voltage(-7000); // -7800
                     toggleOn = 1;
                 }
                 else { /*pros::delay(150);*/ toggles.move_voltage(0); toggleOn = 0; }
             }
             else {
                 if (std::fabs(yogurt::angleDiffDeg(7.0, reading)) >  10) {
-                    toggles.move_voltage(-7800);
+                    toggles.move_voltage(-7000); // -7800
                     toggleOn = 1;
                 }
                 else {/*pros::delay(150);*/ toggles.move_voltage(0); toggleOn = 0; }

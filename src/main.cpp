@@ -31,6 +31,7 @@ void classInit() {
 
 void initialize() { //INIT SHOULD GO HERE!
     pros::Task toggleTask(autoToggle);
+    autoClawOn = false;
     pros::Task clawtask(autoClawTask);
     classInit();
     colour.set_led_pwm(0);
@@ -78,7 +79,9 @@ void autonomous() {
     startTime = pros::millis();
     liftPIDOn = false;
     // leftBlue();
-    skills();
+    // skills();
+    rightBlueTwo();
+    // old();
     // result = drivetrain.driveStraight(24.0, 2000);
     // result = drivetrain.boomerang(24, 24, 0.0, 2500, {.lead = 0.6, .curveK = 10000, .closeDist = 5.0}); 
     // endPrint(result);
@@ -104,6 +107,7 @@ void autonomous() {
  */
 void opcontrol() {
     pros::Task task(debug);
+    TOGGLE_COLOUR = ToggleColour::BLUE;
     // liftHome();
 
     liftPIDOn = true;
@@ -121,7 +125,7 @@ void opcontrol() {
     bool rakeMode = false;
 
     bool driveIntent = false;
-    bool lastClawState = false;
+    bool lastClawState = true;
 
     int cnt = 0;
     while(true) {

@@ -62,7 +62,7 @@ void rightBlueOne() {
     autoClawOn = false;
     liftPIDOn = false;
     autoToggleOn = true;
-    liftPIDTarget = liftPercent(30.0);
+    liftPIDTarget = liftPercent(10.0);
     pros::delay(1500);
     autoToggleOn = false;
     liftPIDOn = true;
@@ -72,7 +72,46 @@ void rightBlueOne() {
     drivetrain.driveStraight(-18.0, 1000, {.minVolt = 1000.0, .earlyExitRange = 1.0});
     // drivetrain.turnToHeading(70.0, 500, {.minVolt = 2000, .earlyExitRange = 5.0});
     drivetrain.driveStraight(-4.0, 500, {.maxVolt = 5000.0}, true);
-    claw.set_value(true);
+    claw.set_value(false);
     
     drivetrain.driveStraight(5.0, 1000);
+}
+
+void rightBlueTwo() {
+    drivetrain.setPose(yogurt::Pose{62.0, 0.0, 0.0});
+    TOGGLE_COLOUR = ToggleColour::BLUE;
+    std::cout << "BLUE\n";
+    autoClawOn = false;
+    liftPIDOn = false;
+    autoToggleOn = true;
+    liftPIDTarget = liftPercent(30.0);
+    pros::delay(750);
+    autoToggleOn = false;
+    liftPIDOn = true;
+    drivetrain.driveStraight(-13.0, 1000 /*, {.minVolt = 2000.0, .earlyExitRange = 1.0}*/);
+
+    drivetrain.turnToHeading(90.0, 800/*, {.minVolt = 2000.0, .earlyExitRange = 3.0}*/);
+    drivetrain.driveStraight(-18.0, 1000, {.minVolt = 1000.0, .earlyExitRange = 1.0});
+    // drivetrain.turnToHeading(70.0, 500, {.minVolt = 2000, .earlyExitRange = 5.0});
+    drivetrain.driveStraight(-4.0, 500, {.maxVolt = 5000.0}, true);
+    liftPIDTarget = liftPercent(15.0);
+    pros::delay(500);
+    autoClawOn = false;
+    claw.set_value(false);
+    
+    drivetrain.driveStraight(18.0, 1000);
+    drivetrain.turnToHeading(0.0, 800);
+    // autoClawOn = true;
+    // liftPIDTarget = liftPercent(16.0);
+    // drivetrain.driveStraight(-48.0, 2500, {.maxVolt = 6000.0}, true);
+    // drivetrain.waitUntil(26.0);
+    // liftPIDTarget = liftPercent(60.0);
+
+    // drivetrain.driveStraight(-7.0, 750, {}, true);
+    // liftPIDTarget = liftPercent(50);
+    // pros::delay(500);
+    // autoClawOn = false;
+    // claw.set_value(false);
+    
+    // drivetrain.driveStraight(5.0, 500);
 }

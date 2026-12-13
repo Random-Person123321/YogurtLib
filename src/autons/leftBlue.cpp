@@ -3,7 +3,9 @@
 
 
 void leftBlue() {
+    yogurt::MotionResult result;
     liftEnc.set_position(0);
+    // drivetrain.setPose(yogurt::Pose{9.63, -61.34 -90.0});
     drivetrain.setPose(yogurt::Pose{0.0, -62.0, -90.0});
     TOGGLE_COLOUR = ToggleColour::BLUE;
     std::cout << "Left Blue\n";
@@ -27,7 +29,7 @@ void leftBlue() {
 
     // Backing up from goal
     drivetrain.driveStraight(6.5, 500);//6.5
-    liftPIDTarget = liftPercent(10.0);//24-25
+    liftPIDTarget = liftPercent(15.0);//24-25
     drivetrain.turnToHeading(-118.75, 800); // turn for first stack
     autoClawOn = true;
     drivetrain.driveStraight(-23.25, 800); // Drive and auto clamp
@@ -36,9 +38,18 @@ void leftBlue() {
     
     std::cout << "hello?\n";
     // drivetrain.driveToPoint(24.0, -48.0, 1500, 500, {.reversed = true});
+
     // Turn back into goal
-    drivetrain.turnToPoint(24.0, -44.0, 1200, {.maxVolt = 5000.0, .reversed = true});
-    drivetrain.driveToPoint(24.0, -44.0, 0, 500, {.reversed = true});
+    /*
+    Tracking wheel issue, switching to direct movements
+    result = drivetrain.turnToPoint(24.0, -44.0, 1200, {.maxVolt = 5000.0, .reversed = true});
+    pros::delay(2000);
+    endPrint(result);
+    result = drivetrain.driveToPoint(24.0, -44.0, 0, 500, {.reversed = true});
+    endPrint(result);
+    */
+    drivetrain.turnToHeading(95.0, 1000, {.maxVolt = 5000.0 });
+    drivetrain.driveStraight(-15.0, 1000);
     std::cout << "here?\n";
     drivetrain.driveStraight(-7.0, 750, {}, true);
     //score and constantly drive back ^^
@@ -49,10 +60,10 @@ void leftBlue() {
     claw.set_value(false);
     pros::delay(250);
     // Drive out goal and turn for second stack
-    drivetrain.driveStraight(8.25, 600);
-    drivetrain.turnToHeading(150.0, 1000);//152
+    drivetrain.driveStraight(8.5, 600);
+    drivetrain.turnToHeading(152.0, 1000);//152
     autoClawOn = true;
-    liftPIDTarget = liftPercent(10);
+    liftPIDTarget = liftPercent(15);
     drivetrain.driveStraight(-25.8, 1100);
     pros::delay(300);
     // drivetrain.turnToPoint(48.0, -48.0, 1200, {.maxVolt = 5000.0, .reversed = true});
@@ -60,12 +71,15 @@ void leftBlue() {
     liftPIDTarget = liftPercent(75);
 
     // Drive into goal and score
-    drivetrain.driveToPoint(28.0, -48.0, 800, 900, {.maxVolt = 6000.0, .reversed = true});
+    // drivetrain.driveToPoint(28.0, -48.0, 800, 900, {.maxVolt = 6000.0, .reversed = true});
+
+    drivetrain.turnToHeading(10.0, 1000, {.maxVolt = 5000.0 });
+    drivetrain.driveStraight(-15.0, 1000);
     drivetrain.driveStraight(-7.0, 750, {}, true);
-    pros::delay(100);
-    liftPIDTarget = liftPercent(50);
-    pros::delay(400);
+    // pros::delay(100);
+    liftPIDTarget = liftPercent(45);
+    pros::delay(500);
     autoClawOn = false;
     claw.set_value(false);
     drivetrain.driveStraight(5.0, 500);
-}x
+}
