@@ -22,7 +22,7 @@ pros::Imu imu2(2);
 pros::Imu imu3(3);
 yogurt::IMU imus({&imu1, &imu2, &imu3});
 
-pros::Rotation vert(-4);
+pros::Rotation vert(4);
 pros::Rotation horz(-5);
 // WINCH Rotation
 pros::Rotation liftEnc(-11);
@@ -37,7 +37,9 @@ pros::Distance rD(7);
 pros::Distance bD(6);
 
 //&vert, 1.957, 0.3848, &horz, 1.99, -4.8545, imus
-yogurt::OdomSensors odometry(&vert, 1.987, -0.177, &horz, 1.957,  -5.789, imus, &lD, &fD, &rD, &bD, 0.0, 0.0, 0.0, 0.0);
+// vert: +6/10th, horiz: +2in
+// yogurt::OdomSensors odometry(&vert, 1.976, 0.625, &horz, 1.971, 1.75, imus, &lD, &fD, &rD, &bD, 0.0, 0.0, 0.0, 0.0);
+yogurt::OdomSensors odometry(&vert, 1.976, 0.403, &horz, 1.971, -2.246, imus, &lD, &fD, &rD, &bD, 0.0, 0.0, 0.0, 0.0);
 yogurt::ControllerSettings forwards(600.0, 0.0, 25.0, 2.0, 0.75, 1.0, 250);
 yogurt::ControllerSettings turning(139.0, 0.0, 12.59, 2.0, 0.75, 8.0, 250); //0.75 tol, 13kd
 yogurt::ControllerSettings swings(139.0, 0.0, 12.59, 2.0, 0.75, 8.0, 250);

@@ -20,6 +20,11 @@ void classInit() {
     drivetrain.odom.imus.setScale(0, 0.9976645);
     drivetrain.odom.imus.setScale(1, 1.0004675);
     drivetrain.odom.imus.setScale(2, 0.9910535);
+    drivetrain.setDistancesOffsets(drivetrain.odom.left, -5.25, -1.75);
+    drivetrain.setDistancesOffsets(drivetrain.odom.right, 5.25, -1.75);
+    drivetrain.setDistancesOffsets(drivetrain.odom.front, -2.5, 7.75);
+    drivetrain.setDistancesOffsets(drivetrain.odom.back, 5.0, -3.0);
+
     drivetrain.calibrate();
 }
 /**
@@ -39,6 +44,8 @@ void initialize() { //INIT SHOULD GO HERE!
     claw.set_value(true);
     // liftHome();
     pros::Task liftTask(lift);
+
+
 }
 
 
@@ -79,8 +86,8 @@ void autonomous() {
     startTime = pros::millis();
     liftPIDOn = false;
     // leftBlue();
-    // skills();
-    rightBlueTwo();
+    skills();
+    // rightBlueTwo();
     // old();
     // result = drivetrain.driveStraight(24.0, 2000);
     // result = drivetrain.boomerang(24, 24, 0.0, 2500, {.lead = 0.6, .curveK = 10000, .closeDist = 5.0}); 

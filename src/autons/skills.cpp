@@ -1,69 +1,16 @@
 #include "yogurtlib/api.hpp"
 #include "autons.hpp"
 
-inline void matchload(int liftUp, int liftDrop) {
-    std::cout << "Reset\n";
-    drivetrain.distanceReset(drivetrain.odom.right, -70.5, 5);
-    drivetrain.distanceReset(drivetrain.odom.front, 70.5, 5);
+void matchload(int liftUp, int liftDrop);
 
-    // Drive to matchloader
-    drivetrain.driveStraight(5.0, 500);
-    std::cout << "drive to pose\n";
-    drivetrain.driveToEarlyExit = {2.0, 0.5};
-    drivetrain.driveToMinVolt = 1000.0;
-    // drivetrain.driveToPose(52.5, -48.0, 90.0, 600, 1000);
-    drivetrain.driveToPose(60.0, -48.0, 90.0, 750, 1000);
-    autoClawOn = true;
-    // drivetrain.driveStraight(-54.5 - drivetrain.getPose().y, 1000);
-    // Drive into matchloader and clamp
-    drivetrain.driveStraight(-9.0, 850);
-    liftPIDTarget = liftPercent(19.0);
+void matchload2(int liftUp, int liftDrop);
 
-    drivetrain.driveStraight(14.0, 650); // 12.0 worked?
-    liftPIDTarget = liftPercent(liftUp);
-    drivetrain.turnToHeading(0.0, 600);
-    drivetrain.driveStraight(-28.0, 1500);
-    drivetrain.driveStraight(-7.0, 750, {}, true);
-    liftPIDTarget = liftPercent(liftDrop);
-    pros::delay(500);
-    autoClawOn = false;
-    claw.set_value(false);
-}
 
-inline void matchload2(int liftUp, int liftDrop) {
-    std::cout << "Reset\n";
-    drivetrain.distanceReset(drivetrain.odom.left, 70.5, 5);
-    drivetrain.distanceReset(drivetrain.odom.front, -70.5, 5);
-
-    // Drive to matchloader
-    drivetrain.driveStraight(5.0, 500);
-    std::cout << "drive to pose\n";
-    drivetrain.driveToEarlyExit = {2.0, 0.5};
-    drivetrain.driveToMinVolt = 1000.0;
-    // drivetrain.driveToPose(52.5, -48.0, 90.0, 600, 1000);
-    drivetrain.driveToPose(60.0, -48.0, 90.0, 750, 1000);
-    autoClawOn = true;
-    // drivetrain.driveStraight(-54.5 - drivetrain.getPose().y, 1000);
-    // Drive into matchloader and clamp
-    drivetrain.driveStraight(-23.0, 850);
-    liftPIDTarget = liftPercent(19.0);
-
-    drivetrain.driveStraight(20.0, 1300);
-    liftPIDTarget = liftPercent(liftUp);
-    drivetrain.turnToHeading(-74.0, 600);
-
-    drivetrain.driveStraight(-13.0, 900);
-    drivetrain.driveStraight(-7.0, 750, {}, true);
-    liftPIDTarget = liftPercent(liftDrop);
-    pros::delay(500);
-    autoClawOn = false;
-    claw.set_value(false);
-}
 void skills() {
     yogurt::MotionResult result;
     liftEnc.set_position(0);
     // drivetrain.setPose(yogurt::Pose{9.63, -61.34 -90.0});
-    drivetrain.setPose(yogurt::Pose{0.0, -62.0, -90.0});
+    drivetrain.setPose(yogurt::Pose{0.0, -61.0, -90.0});
     TOGGLE_COLOUR = ToggleColour::RED;
     std::cout << "RED\n";
     autoClawOn = false;
@@ -145,6 +92,30 @@ void skills() {
     drivetrain.setDistancesOffsets(drivetrain.odom.front, 5.5, 5.5);
 
     drivetrain.setDistancesOffsets(drivetrain.odom.left, -9.5, -9.0);
+    // Finish stacking second stack and start wall pins?
+    drivetrain.distanceReset(drivetrain.odom.right, -70.5, 5);
+    drivetrain.distanceReset(drivetrain.odom.front, 70.5, 5);
+
+    drivetrain.driveStraight(4.0, 700);
+    drivetrain.turnToHeading(-128.0 + 180 - 0.5, 1000);
+    drivetrain.driveStraight(-19.0, 700, {}, true);
+    drivetrain.waitUntil(18.5);
+    claw.set_value(true);
+
+    drivetrain.turnToHeading(100.0 + 180, 1200, {.maxVolt = 8000.0, .dir = yogurt::TurnDirection::CLOCKWISE}, true);
+    drivetrain.waitUntil(90);
+    liftPIDTarget = liftPercent(75);
+    pros::delay(800);
+    drivetrain.driveStraight(-5.0, 600);
+    drivetrain.driveStraight(-7.0, 750, {}, true);
+    liftPIDTarget = liftPercent(60);
+    pros::delay(500);
+    autoClawOn = false;
+    claw.set_value(false);
+
+
+
+
 
     // Mathload #1
     matchload(75, 60);
@@ -217,4 +188,63 @@ void skills() {
     autoClawOn = false;
     claw.set_value(false);
     liftPIDTarget = liftPercent(50.0);
+}
+
+inline void matchload(int liftUp, int liftDrop) {
+    std::cout << "Reset\n";
+    drivetrain.distanceReset(drivetrain.odom.right, -70.5, 5);
+    drivetrain.distanceReset(drivetrain.odom.front, 70.5, 5);
+
+    // Drive to matchloader
+    drivetrain.driveStraight(5.0, 500);
+    std::cout << "drive to pose\n";
+    drivetrain.driveToEarlyExit = {2.0, 0.5};
+    drivetrain.driveToMinVolt = 1000.0;
+    // drivetrain.driveToPose(52.5, -48.0, 90.0, 600, 1000);
+    drivetrain.driveToPose(60.0, -48.0, 90.0, 750, 1000);
+    autoClawOn = true;
+    // drivetrain.driveStraight(-54.5 - drivetrain.getPose().y, 1000);
+    // Drive into matchloader and clamp
+    drivetrain.driveStraight(-9.0, 850);
+    liftPIDTarget = liftPercent(19.0);
+
+    drivetrain.driveStraight(14.0, 650); // 12.0 worked?
+    liftPIDTarget = liftPercent(liftUp);
+    drivetrain.turnToHeading(0.0, 600);
+    drivetrain.driveStraight(-28.0, 1500);
+    drivetrain.driveStraight(-7.0, 750, {}, true);
+    liftPIDTarget = liftPercent(liftDrop);
+    pros::delay(500);
+    autoClawOn = false;
+    claw.set_value(false);
+}
+
+inline void matchload2(int liftUp, int liftDrop) {
+    std::cout << "Reset\n";
+    drivetrain.distanceReset(drivetrain.odom.left, 70.5, 5);
+    drivetrain.distanceReset(drivetrain.odom.front, -70.5, 5);
+
+    // Drive to matchloader
+    drivetrain.driveStraight(5.0, 500);
+    std::cout << "drive to pose\n";
+    drivetrain.driveToEarlyExit = {2.0, 0.5};
+    drivetrain.driveToMinVolt = 1000.0;
+    // drivetrain.driveToPose(52.5, -48.0, 90.0, 600, 1000);
+    drivetrain.driveToPose(60.0, -48.0, 90.0, 750, 1000);
+    autoClawOn = true;
+    // drivetrain.driveStraight(-54.5 - drivetrain.getPose().y, 1000);
+    // Drive into matchloader and clamp
+    drivetrain.driveStraight(-23.0, 850);
+    liftPIDTarget = liftPercent(19.0);
+
+    drivetrain.driveStraight(20.0, 1300);
+    liftPIDTarget = liftPercent(liftUp);
+    drivetrain.turnToHeading(-74.0, 600);
+
+    drivetrain.driveStraight(-13.0, 900);
+    drivetrain.driveStraight(-7.0, 750, {}, true);
+    liftPIDTarget = liftPercent(liftDrop);
+    pros::delay(500);
+    autoClawOn = false;
+    claw.set_value(false);
 }
