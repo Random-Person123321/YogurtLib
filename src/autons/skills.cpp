@@ -34,7 +34,7 @@ void skills() {
     // Backing up from goal
     drivetrain.driveStraight(6.5, 500);//6.5
     liftPIDTarget = liftPercent(15.0);//24-25
-    drivetrain.turnToHeading(-118.75, 800); // turn for first stack
+    drivetrain.turnToHeading(-118.25, 800); // turn for first stack
     autoClawOn = true;
     drivetrain.driveStraight(-23.25, 800); // Drive and auto clamp
     pros::delay(300);
@@ -65,7 +65,7 @@ void skills() {
     pros::delay(250);
     // Drive out goal and turn for second stack
     drivetrain.driveStraight(8.5, 600);
-    drivetrain.turnToHeading(152.0, 1000);//152
+    drivetrain.turnToHeading(153.0, 1000);//152
     autoClawOn = true;
     liftPIDTarget = liftPercent(15);
     drivetrain.driveStraight(-25.8, 1100);
@@ -97,9 +97,9 @@ void skills() {
     drivetrain.distanceReset(drivetrain.odom.front, 70.5, 5);
 
     drivetrain.driveStraight(4.0, 700);
-    drivetrain.turnToHeading(-128.0 + 180 - 0.5, 1000);
-    drivetrain.driveStraight(-19.0, 700, {}, true);
-    drivetrain.waitUntil(18.5);
+    drivetrain.turnToHeading(-128.0 + 180, 1000);
+    drivetrain.driveStraight(-19.0, 700, {.maxVolt = 9000.0});
+    // drivetrain.waitUntil(18.5);
     claw.set_value(true);
 
     drivetrain.turnToHeading(100.0 + 180, 1200, {.maxVolt = 8000.0, .dir = yogurt::TurnDirection::CLOCKWISE}, true);
@@ -109,10 +109,10 @@ void skills() {
     drivetrain.driveStraight(-5.0, 600);
     drivetrain.driveStraight(-7.0, 750, {}, true);
     liftPIDTarget = liftPercent(60);
-    pros::delay(500);
+    // pros::delay(400);
     autoClawOn = false;
     claw.set_value(false);
-
+    drivetrain.driveStraight(-5.0, 600);
 
 
 
@@ -192,8 +192,8 @@ void skills() {
 
 inline void matchload(int liftUp, int liftDrop) {
     std::cout << "Reset\n";
-    drivetrain.distanceReset(drivetrain.odom.right, -70.5, 5);
-    drivetrain.distanceReset(drivetrain.odom.front, 70.5, 5);
+    drivetrain.distanceReset(drivetrain.odom.left, 70.5, 5);
+    drivetrain.distanceReset(drivetrain.odom.front, -70.5, 5);
 
     // Drive to matchloader
     drivetrain.driveStraight(5.0, 500);
