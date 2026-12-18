@@ -3,7 +3,7 @@
 
 void matchload(int liftUp, int liftDrop);
 
-void matchload2(int liftUp, int liftDrop);
+void matchload2(int liftUp, int liftDrop, double dist = -10.0);
 
 
 void skills() {
@@ -57,15 +57,14 @@ void skills() {
     std::cout << "here?\n";
     drivetrain.driveStraight(-7.0, 750, {}, true);
     //score and constantly drive back ^^
-    pros::delay(100);
     liftPIDTarget = liftPercent(15);
     pros::delay(400);
     autoClawOn = false;
     claw.set_value(false);
-    pros::delay(250);
+    // pros::delay(250);
     // Drive out goal and turn for second stack
     drivetrain.driveStraight(8.5, 600);
-    drivetrain.turnToHeading(153.75, 800);//152
+    drivetrain.turnToHeading(153.75, 750);//152
     autoClawOn = true;
     liftPIDTarget = liftPercent(15);
     drivetrain.driveStraight(-25.8, 1100);
@@ -82,7 +81,7 @@ void skills() {
     drivetrain.driveStraight(-7.0, 750, {}, true);
     // pros::delay(100);
     liftPIDTarget = liftPercent(45);
-    pros::delay(500);
+    pros::delay(300);
     autoClawOn = false;
     claw.set_value(false);
     // drivetrain.driveStraight(10.0, 500, {.minVolt = 2000, .earlyExitRange = 2.0});
@@ -115,7 +114,7 @@ void skills() {
     claw.set_value(true); // If auto claw did not clamp, explicitly set to close
     pros::delay(200); // Extra time for single pin matchloader to adjust, also no lift up for pin and ease of matchloading
 
-    drivetrain.driveStraight(17.0, 750);
+    drivetrain.driveStraight(16.0, 750);
     liftPIDTarget = liftPercent(30);
     std::cout << "Is is here?\n";
     drivetrain.turnToHeading(-60.0, 800);
@@ -123,12 +122,12 @@ void skills() {
     drivetrain.driveStraight(-13.5, 900);
     drivetrain.driveStraight(-7.0, 750, {}, true);
     liftPIDTarget = liftPercent(10);
-    pros::delay(500);
+    pros::delay(300);
     autoClawOn = false;
     claw.set_value(false);
     drivetrain.distanceReset(drivetrain.odom.left, 70.5, 3);
 
-    matchload2(45, 30);
+    matchload2(45, 30, -13.0);
     
     matchload2(60, 45);
 
@@ -152,15 +151,15 @@ void skills() {
     // Drive into matchloader and clamp
     drivetrain.driveStraight(-12.5, 850);
 
-    drivetrain.driveStraight(48.0, 1500, {.headingOffset = yogurt::angleDiffDeg(87.0, drivetrain.getPose().theta)}); // 60
+    drivetrain.driveStraight(48.0, 1500, {.headingOffset = yogurt::angleDiffDeg(92.0, drivetrain.getPose().theta)}); // 60
     drivetrain.turnToHeading(0.0, 1000, {.minVolt = 1000.0, .earlyExitRange = 5.0});
     autoToggleOn = true;
     drivetrain.driveStraight(7.0, 700);
     autoToggleOn = false;
     //Drive to center goal
     liftPIDTarget = liftPercent(35.0);
-    drivetrain.driveStraight(-52.0 - 24, 1000, {.minVolt = 5000.0, .earlyExitRange = 5.0});
-    drivetrain.driveStraight(-24, 1000, {.minVolt = 1000.0, .headingOffset = yogurt::angleDiffDeg(-60.0, drivetrain.getPose().theta)});
+    drivetrain.driveStraight(-50.0, 1300, {.minVolt = 5000.0, .earlyExitRange = 5.0});
+    drivetrain.driveStraight(-14, 600, {.minVolt = 1000.0, .headingOffset = yogurt::angleDiffDeg(-60.0, drivetrain.getPose().theta)});
 
     liftPIDTarget = liftPercent(25);
     drivetrain.driveStraight(-7.0, 750, {}, true);
@@ -196,12 +195,12 @@ inline void matchload(int liftUp, int liftDrop) {
     drivetrain.driveStraight(-28.0, 1500);
     drivetrain.driveStraight(-7.0, 750, {}, true);
     liftPIDTarget = liftPercent(liftDrop);
-    pros::delay(350);
+    pros::delay(300);
     autoClawOn = false;
     claw.set_value(false);
 }
 
-inline void matchload2(int liftUp, int liftDrop) {
+inline void matchload2(int liftUp, int liftDrop, double dist) {
     std::cout << "Reset\n";
 
     // Drive to matchloader
@@ -217,18 +216,18 @@ inline void matchload2(int liftUp, int liftDrop) {
     autoClawOn = true;
     // drivetrain.driveStraight(-54.5 - drivetrain.getPose().y, 1000);
     // Drive into matchloader and clamp
-    drivetrain.driveStraight(-10.0, 650);
+    drivetrain.driveStraight(dist, 650);
     pros::delay(200); // Removed timeout is now here for consistent clamp
     liftPIDTarget = liftPercent(19.0);
 
-    drivetrain.driveStraight(17.0, 700);
+    drivetrain.driveStraight(16.0, 700);
     liftPIDTarget = liftPercent(liftUp);
     drivetrain.turnToHeading(-60.0, 800);
 
     drivetrain.driveStraight(-14.0, 800, {.minVolt = 1000.0, .earlyExitRange = 0.5});
     drivetrain.driveStraight(-7.0, 750, {.maxVolt = 7500.0}, true);
     liftPIDTarget = liftPercent(liftDrop);
-    pros::delay(500);
+    pros::delay(300);
     autoClawOn = false;
     claw.set_value(false);
 }

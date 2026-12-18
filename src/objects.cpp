@@ -40,9 +40,9 @@ pros::Distance bD(6);
 // vert: +6/10th, horiz: +2in
 // yogurt::OdomSensors odometry(&vert, 1.976, 0.625, &horz, 1.971, 1.75, imus, &lD, &fD, &rD, &bD, 0.0, 0.0, 0.0, 0.0);
 yogurt::OdomSensors odometry(&vert, 1.976, 0.403, &horz, 1.971, -2.246, imus, &lD, &fD, &rD, &bD, 0.0, 0.0, 0.0, 0.0);
-yogurt::ControllerSettings forwards(600.0, 0.0, 25.0, 2.0, 0.75, 1.0, 250);
-yogurt::ControllerSettings turning(139.0, 0.0, 12.59, 2.0, 0.75, 8.0, 250); //0.75 tol, 13kd
-yogurt::ControllerSettings swings(139.0, 0.0, 12.59, 2.0, 0.75, 8.0, 250);
+yogurt::ControllerSettings forwards(600.0, 0.0, 25.0, 2.0, 1.0, 1.5, 75);
+yogurt::ControllerSettings turning(139.0, 0.0, 12.59, 2.0, 1.5, 10.0, 75); //0.75 tol, 13kd
+yogurt::ControllerSettings swings(139.0, 0.0, 12.59, 2.0, 1.5, 10.0, 75);
 
 yogurt::Drivetrain drivetrain(dm, odometry, forwards, turning, swings);
 // Add on this line 23.7
