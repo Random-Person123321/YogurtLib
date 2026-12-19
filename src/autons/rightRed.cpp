@@ -76,7 +76,7 @@ void rightRedOne() {
     drivetrain.driveStraight(5.0, 1000);
 }
 
-void old() { // Actually right red three pin
+void old() { // Actually left red three pin
     yogurt::MotionResult result;
     liftEnc.set_position(0);
     // drivetrain.setPose(yogurt::Pose{9.63, -61.34 -90.0});

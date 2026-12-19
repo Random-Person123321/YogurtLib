@@ -101,17 +101,18 @@ void rightBlueTwo() {
     
     drivetrain.driveStraight(18.0, 1000);
     drivetrain.turnToHeading(0.0, 800);
-    // autoClawOn = true;
-    // liftPIDTarget = liftPercent(16.0);
-    // drivetrain.driveStraight(-48.0, 2500, {.maxVolt = 6000.0}, true);
-    // drivetrain.waitUntil(26.0);
-    // liftPIDTarget = liftPercent(60.0);
+    autoClawOn = true;
+    liftPIDTarget = liftPercent(16.0);
+    drivetrain.driveStraight(-48.0, 2500, {.maxVolt = 6000.0}, true);
+    drivetrain.waitUntil(26.0);
+    liftPIDTarget = liftPercent(60.0);
 
-    // drivetrain.driveStraight(-7.0, 750, {}, true);
-    // liftPIDTarget = liftPercent(50);
-    // pros::delay(500);
-    // autoClawOn = false;
-    // claw.set_value(false);
+    drivetrain.driveStraight(-7.0, 750, {}, true);
+    pros::delay(2500);
+    liftPIDTarget = liftPercent(50);
+    pros::delay(1000);
+    autoClawOn = false;
+    claw.set_value(false);
     
-    // drivetrain.driveStraight(5.0, 500);
+    drivetrain.driveStraight(5.0, 500);
 }

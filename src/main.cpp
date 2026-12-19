@@ -87,11 +87,13 @@ void autonomous() {
     liftPIDOn = false;
     // leftBlue();
     skills();
+    // old();
     // rightBlueTwo();
     // old();
     // result = drivetrain.driveStraight(24.0, 2000);
     // result = drivetrain.boomerang(24, 24, 0.0, 2500, {.lead = 0.6, .curveK = 10000, .closeDist = 5.0}); 
     // endPrint(result);
+
 }
 //-0.244
 // Horizontal Offset: -5.666
@@ -113,8 +115,17 @@ void autonomous() {
  * task, not resume it from where it left off.
  */
 void opcontrol() {
+    yogurt::MotionResult result;
     pros::Task task(debug);
-    TOGGLE_COLOUR = ToggleColour::BLUE;
+    startTime = pros::millis();
+    liftPIDOn = false;
+    // leftBlue();
+    skills();
+
+
+    /*
+    pros::Task task(debug);
+    TOGGLE_COLOUR = ToggleColour::RED;
     // liftHome();
 
     liftPIDOn = true;
@@ -155,6 +166,9 @@ void opcontrol() {
                 // toggles.move_voltage(toggleOn? -8200 : 0);
             }
             
+            if (master.get_digital(DIGITAL_B)) {
+                liftPIDTarget = liftPercent(15);
+            }
             // bool currentBButton = master.get_digital(DIGITAL_B);
             // if (currentBButton && lastBButonPressed != currentBButton) {
             //     clawClose = !clawClose;
@@ -198,4 +212,5 @@ void opcontrol() {
     //     // winch.move_voltage(12000);
         pros::delay(5);
     }
+    */
 }
