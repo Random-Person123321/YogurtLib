@@ -5,7 +5,7 @@ namespace yogurt {
 struct MCLSettings {
     double sensorTol = 0.75; // How much noise to accecpt from a sensor
     double shortDecay = 0.1; // How fast a short reading decays
-    double zShort = 0.75, zMax = 0.05, zHit = 0.1, zRand = 0.1; // How much to trust each explanation whe  sensors are off, TOTAL MUST ADD TO 1
+    double zHit = 0.75, zShort = 0.1, zMax = 0.05, zRand = 0.1; // How much to trust each explanation whe  sensors are off, TOTAL MUST ADD TO 1
     double maxRange = 59.06; // inches, how far the distance sensors can consistantly read
 };
 

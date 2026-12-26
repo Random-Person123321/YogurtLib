@@ -75,7 +75,13 @@ void Drivetrain::updateOdometry(double dt) {
 }
 
 
-void Drivetrain::distanceReset(DistanceSensors& distance, double knownFeaturePos, int resets, double angleOffset) {
+void Drivetrain::distanceReset(DistanceSensors& distance, double knownFeaturePos, int resets, double angleOffset, bool async) {
+    if (async) {
+        pros::Task task([this, &distance, knownFeaturePos, resets, angleOffset]() { distanceReset(distance, knownFeaturePos, resets, angleOffset, false); });
+        pros::delay(10);
+        return;
+    }
+
     const double tiltRad = deg2rad(std::fabs(angleOffset)); 
     auto readInches = [&]() -> double {
         int mm = distance.sensor->get();
@@ -112,7 +118,7 @@ void Drivetrain::distanceReset(DistanceSensors& distance, double knownFeaturePos
         double sign = (along < 0.0) ? -1.0 : 1.0;
         double corrected = knownFeaturePos - sign * dist - off;
 
-        constexpr double alpha = 0.6; //0.35
+        constexpr double alpha = 0.8; //0.6
         poseMutex.take();
         if (isXaxis) pose.x += (corrected - pose.x) * alpha;
         else pose.y += (corrected - pose.y) * alpha;
@@ -121,7 +127,7 @@ void Drivetrain::distanceReset(DistanceSensors& distance, double knownFeaturePos
     };
     for (int i = 1; i <= resets; i++) {
         reset();
-        pros::delay(50);
+        if (i < resets) pros::delay(34);
     }
 }
 
