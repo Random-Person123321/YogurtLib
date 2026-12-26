@@ -4,37 +4,13 @@
 
 using namespace yogurt;
 
-// double Drivetrain::readHeadingDeg() const {
-//     double sumSin = 0.0, sumCos = 0.0;
-//     int n = 0;
-//     for (auto* imu : odom.imus.sensors) {
-//         double raw = imu->get_heading();
-//         if (std::isnan(raw) || std::isinf(raw)) continue;
-//         double mathDeg = wrapDeg(90.0 - raw);
-//         sumSin += std::sin(deg2rad(mathDeg));
-//         sumCos += std::cos(deg2rad(mathDeg));
-//         ++n;
-//     }
-//     if (n == 0) return pose.theta;
-//     return wrapDeg(rad2deg(std::atan2(sumSin, sumCos)));
-// }
-
 void Drivetrain::odomLoop() {
     const int stepMs = 10;
     std::uint32_t prevTime = pros::millis();
     int logCount = 0;
     while (true) {
         updateOdometry(stepMs / 1000.0);
-        // if (++logCount % 10 == 0) {
-            // printf("Still:%d",lastStill);
-            // for (int i = 0; i < odom.imus.count(); i++) {
-            //     printf(",Heading: %.1f", odom.imus.getHeading(i));
-            //     printf(",Drift: %.3f", odom.imus.drift(i));
-            //     printf(",Rejects: %d", odom.imus.imuData[i].rejects);
-
-            // }
-        //     printf("\n"); 
-        // }
+        
         pros::Task::delay_until(&prevTime, stepMs);
     }
 }

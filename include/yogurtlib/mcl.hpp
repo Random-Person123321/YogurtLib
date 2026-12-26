@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 
 namespace yogurt {
 
@@ -7,6 +8,11 @@ struct MCLSettings {
     double shortDecay = 0.1; // How fast a short reading decays
     double zHit = 0.75, zShort = 0.1, zMax = 0.05, zRand = 0.1; // How much to trust each explanation whe  sensors are off, TOTAL MUST ADD TO 1
     double maxRange = 59.06; // inches, how far the distance sensors can consistantly read
+
+    int particleCount = 300; // Fixed for now, adpative later(200-300 normal and 500 max?)
+    double startSpread = 0.2; // inches, how far the particle spread at the start could be
+
+    double driveNoise = 0.05; // Inches of noise per inch driven
 };
 
 struct Segment {
@@ -70,11 +76,16 @@ private:
 class MCL {
 public:
     FieldMap fieldMap;
+    MCLSettings settings;
 
-    void scoreReading() const;
+    std::vector<ParticleData> particles;
+    void placeParticles(double x, double y);
+    void updateParticles(double dx, double dy);
+
+    double scoreReading(double measured, double expected) const;
 private:
 
-
+    
 };
 
 } // namespace yogurt
