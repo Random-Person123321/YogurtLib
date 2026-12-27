@@ -37,3 +37,20 @@ double MCL::scoreReading(double measured, double expected) const {
 
     return s.zHit * pHit + s.zMax * pMax + s.zShort * pShort + s.zRand * pRand;
 }
+
+void MCL::placeParticles(double x, double y) {
+    particles.clear();
+    for (int i = 0; i < settings.particleCount; i++) {
+        double px = x + bell(rng) * settings.startSpread; // Add particles at start of initializing
+        double py = y + bell(rng) * settings.startSpread; // Randomly spread out based on factor generated
+        particles.push_back(ParticleData{px, py, 1.0 / settings.particleCount});
+    }
+}
+
+void MCL::moveParticles(double dx, double dy) {
+    double noise = settings.driveNoise * std::hypot(dx, dy);
+    for (auto& p : particles) {
+        p.x += dx + bell(rng) * noise;
+        p.y += dy + bell(rng) * noise;
+    }
+}

@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include <random>
 
 namespace yogurt {
 
@@ -73,19 +74,21 @@ private:
 
 };
 
-class MCL {
+// Add a one way version for optional stacks that may or may not be there? (confirm if there, does not impact possibility of particle if not)
+class MCL { 
 public:
     FieldMap fieldMap;
     MCLSettings settings;
 
     std::vector<ParticleData> particles;
     void placeParticles(double x, double y);
-    void updateParticles(double dx, double dy);
+    void moveParticles(double dx, double dy);
 
     double scoreReading(double measured, double expected) const;
 private:
 
-    
+    std::minstd_rand rng{210}; // small 4 byte random engine, 210E!!!
+    std::normal_distribution<double> bell{0.0, 1.0}; // shapes them into a bell curve, center and typical distance from it
 };
 
 } // namespace yogurt
