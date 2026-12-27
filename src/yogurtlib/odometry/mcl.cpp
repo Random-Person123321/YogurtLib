@@ -38,7 +38,7 @@ double MCL::scoreReading(double measured, double expected) const {
     return s.zHit * pHit + s.zMax * pMax + s.zShort * pShort + s.zRand * pRand;
 }
 
-void MCL::placeParticles(double x, double y) {
+void MCL::placeParticles(double x, double y) { // Place cloud particles at the start where robot is
     particles.clear();
     for (int i = 0; i < settings.particleCount; i++) {
         double px = x + bell(rng) * settings.startSpread; // Add particles at start of initializing
@@ -47,10 +47,10 @@ void MCL::placeParticles(double x, double y) {
     }
 }
 
-void MCL::moveParticles(double dx, double dy) {
+void MCL::moveParticles(double dx, double dy) { // Update particles positions with random noise
     double noise = settings.driveNoise * std::hypot(dx, dy);
     for (auto& p : particles) {
-        p.x += dx + bell(rng) * noise;
-        p.y += dy + bell(rng) * noise;
+        p.x += dx + bell(rng) * noise; // deltas already carry direction
+        p.y += dy + bell(rng) * noise; // the random number generater adds noise (+,-)
     }
 }
