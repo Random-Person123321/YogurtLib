@@ -140,7 +140,7 @@ std::vector<double> Drivetrain::measureImuScale(bool CW, int turns, int volts, i
     return scales;
 }
 
-void IMU::setScale(int i, int scale) {
+void IMU::setScale(int i, double scale) {
     if (i < 0 || i >= imuData.size() || scale <= 0.0) return;
     imuData[i].scale = scale;
 }

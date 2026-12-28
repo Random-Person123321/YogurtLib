@@ -46,7 +46,7 @@ public:
 
     IMU(std::vector<pros::Imu*> sensors) : sensors(sensors) {imuData.resize(sensors.size()); }
 
-    void setScale(int i, int scale); // Sets the scale for IMU i. (Tune with tuneIMUScale function)
+    void setScale(int i, double scale); // Sets the scale for IMU i. (Tune with tuneIMUScale function)
     
     int acceptedIMUs() const; // IMUs that are giving both valid readings and currently not benched(agrees with rest)
 
