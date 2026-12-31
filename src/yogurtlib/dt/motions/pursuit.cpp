@@ -251,7 +251,7 @@ double Path::distance (const PathPoint& first, const PathPoint& second) {
 */
 
 PurePursuit::PurePursuit(const Path& path, double startSpeed, double startL, double startR) : 
-                path(path), prevVel(std::min(startSpeed, 0.0)), prevL(startL), prevR(startR) {}
+                path(path), prevVel(std::max(startSpeed, 0.0)), prevL(startL), prevR(startR) {}
 
 
 FollowReturn PurePursuit::step(Pose& p, double lookaheadDist, bool reversed, 
@@ -261,7 +261,7 @@ FollowReturn PurePursuit::step(Pose& p, double lookaheadDist, bool reversed,
     findLookahead(p.x, p.y, lookaheadDist);
     
     bool behind = false; double side = 0.0;
-    //part 2 / 3 not working
+
     double curv = arcCurv(p, reversed, behind, side);
     double target = targetSpeed(p, minSpeed, maxStep);
     follow.wheels = wheelSpeeds(target, curv, reversed, dt, behind, side);
