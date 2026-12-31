@@ -3,7 +3,7 @@
 #include <random>
 
 namespace yogurt {
-struct distanceSensors; // Declared in dt.cpp, here so mcl compiles
+struct DistanceSensors; // Declared in dt.cpp, here so mcl compiles
 
 struct MCLSettings {
     double sensorTol = 0.75; // How much noise to accecpt from a sensor
@@ -78,6 +78,11 @@ private:
 
 };
 
+struct MCLEstimate {
+    double x = 0.0, y = 0.0;
+    double spread = 0.0; // inches, small means the clusters agree and we are more confident
+};
+
 // Add a one way version for optional stacks that may or may not be there? (confirm if there, does not impact possibility of particle if not)
 class MCL { 
 public:
@@ -94,7 +99,7 @@ public:
     double scoreReading(double measured, double expected) const;
     bool weighParticles(double headingDeg, const std::vector<double>& readings); // Heading comes from IMUs, where we decide to absolutely trust the heading
 
-
+    MCLEstimate estimatePose() const; // Return the estimate
 private:
 
     std::vector<DistanceSensors*> sensors;

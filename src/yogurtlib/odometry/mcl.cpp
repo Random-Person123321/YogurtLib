@@ -96,3 +96,7 @@ bool MCL::weighParticles(double headingDeg, const std::vector<double>& readings)
     return true; // Means updated weighs
 }
 
+MCLEstimate MCL::estimatePose() const {
+    
+}
+
