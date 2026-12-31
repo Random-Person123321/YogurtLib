@@ -389,7 +389,7 @@ public:
      *   drivetrain.distanceReset(frontDistance, -70.5, 3, 12.5);
      * }
     */
-    void distanceReset(DistanceSensors& distance, double knownFeaturePos, int resets = 3, double angleOffset = 0.0, bool async = false);
+    void distanceReset(DistanceSensors& distance, double knownFeaturePos, int resets = 2, double angleOffset = 0.0, bool async = false);
 
 
     // ---- Motions ----

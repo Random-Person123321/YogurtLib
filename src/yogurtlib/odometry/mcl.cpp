@@ -9,6 +9,23 @@ void Drivetrain::setDistancesOffsets(DistanceSensors& distance, double xOffset, 
     distance.yOffset = yOffset;
 }
 
+void MCL::placeParticles(double x, double y) { // Place cloud particles at the start where robot is
+    particles.clear();
+    for (int i = 0; i < settings.particleCount; i++) {
+        double px = x + bell(rng) * settings.startSpread; // Add particles at start of initializing
+        double py = y + bell(rng) * settings.startSpread; // Randomly spread out based on factor generated
+        particles.push_back(ParticleData{px, py, 1.0 / settings.particleCount});
+    }
+}
+
+void MCL::moveParticles(double dx, double dy) { // Update particles positions with random noise
+    double noise = settings.driveNoise * std::hypot(dx, dy);
+    for (auto& p : particles) {
+        p.x += dx + bell(rng) * noise; // deltas already carry direction
+        p.y += dy + bell(rng) * noise; // the random number generater adds noise (+,-)
+    }
+}
+
 // Remember to deal with PROS_ERR seperately and not treat it as blank as it converts to INT_MAX
 
 double MCL::scoreReading(double measured, double expected) const {
@@ -38,19 +55,44 @@ double MCL::scoreReading(double measured, double expected) const {
     return s.zHit * pHit + s.zMax * pMax + s.zShort * pShort + s.zRand * pRand;
 }
 
-void MCL::placeParticles(double x, double y) { // Place cloud particles at the start where robot is
-    particles.clear();
-    for (int i = 0; i < settings.particleCount; i++) {
-        double px = x + bell(rng) * settings.startSpread; // Add particles at start of initializing
-        double py = y + bell(rng) * settings.startSpread; // Randomly spread out based on factor generated
-        particles.push_back(ParticleData{px, py, 1.0 / settings.particleCount});
+bool MCL::weighParticles(double headingDeg, const std::vector<double>& readings) {
+    // Heading comes from IMU fusion where every particle has the same heading
+    std::vector<Beam> beams;
+    std::vector<double> measured;
+
+    for (int i = 0; i < sensors.size() && i < readings.size(); i++) {
+        if (!std::isfinite(readings[i]) || readings[i] < settings.minRange) continue; // Skip bad readings
+        const DistanceSensors&s = *sensors[i];
+        beams.push_back(beamPos(headingDeg, s.xOffset, s.yOffset, s.mountAngleDeg)); // Pair each beam with its valid reading
+        measured.push_back(readings[i]);
     }
+    if (beams.empty()) return false;
+
+    double total = 0.0;
+
+    for (auto& p : particles) {
+        for (int i = 0; i < beams.size(); i++) { // from valid distance sensors
+            const Beam& b = beams[i];
+            double sensorX = p.x + b.xOffset, sensorY = p.y + b.yOffset;
+
+            double wall = fieldMap.rayCast(sensorX, sensorY, b.dirX, b.dirY);
+            double score = scoreReading(measured[i], wall);
+
+            // One-way: optional elements on the field
+            double optional = optionalsMap.rayCast(sensorX, sensorY, b.dirX, b.dirY);
+            if (optional > 0.0 && optional < wall) { // Only if is in front of sensor and hits sooner than the walls(or certain objects)
+                score = std::max(score, settings.optionalTrust * scoreReading(measured[i], optional));
+            }
+            p.weight *= score;
+        }
+        total += p.weight;
+    }
+    if (total <= 0.0) {
+        for (auto& p : particles) p.weight = 1.0 / particles.size();
+        return false; // Means nothing meaningful, rely on odometry
+    }
+
+    for (auto& p : particles) p.weight /= total;
+    return true; // Means updated weighs
 }
 
-void MCL::moveParticles(double dx, double dy) { // Update particles positions with random noise
-    double noise = settings.driveNoise * std::hypot(dx, dy);
-    for (auto& p : particles) {
-        p.x += dx + bell(rng) * noise; // deltas already carry direction
-        p.y += dy + bell(rng) * noise; // the random number generater adds noise (+,-)
-    }
-}

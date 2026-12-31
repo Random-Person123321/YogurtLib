@@ -3,12 +3,16 @@
 #include <random>
 
 namespace yogurt {
+struct distanceSensors; // Declared in dt.cpp, here so mcl compiles
 
 struct MCLSettings {
     double sensorTol = 0.75; // How much noise to accecpt from a sensor
     double shortDecay = 0.1; // How fast a short reading decays
     double zHit = 0.75, zShort = 0.1, zMax = 0.05, zRand = 0.1; // How much to trust each explanation whe  sensors are off, TOTAL MUST ADD TO 1
+    double minRange = 0.39; // inches (10mm), ignore anything closer to protect consistency
     double maxRange = 59.06; // inches, how far the distance sensors can consistantly read
+
+    double optionalTrust = 0.5; // How much to trust the optional one-way objects (where hitting it will affirm an particle's position, but not hitting it wouldn't punish any particle)
 
     int particleCount = 300; // Fixed for now, adpative later(200-300 normal and 500 max?)
     double startSpread = 0.2; // inches, how far the particle spread at the start could be
@@ -78,14 +82,22 @@ private:
 class MCL { 
 public:
     FieldMap fieldMap;
+    FieldMap optionalsMap; // One-way -- goals, stacks, cups which we might miss or sometimes miss
     MCLSettings settings;
+
+    MCL(std::vector<DistanceSensors*> sensors) : sensors(sensors) {}
 
     std::vector<ParticleData> particles;
     void placeParticles(double x, double y);
     void moveParticles(double dx, double dy);
 
     double scoreReading(double measured, double expected) const;
+    bool weighParticles(double headingDeg, const std::vector<double>& readings); // Heading comes from IMUs, where we decide to absolutely trust the heading
+
+
 private:
+
+    std::vector<DistanceSensors*> sensors;
 
     std::minstd_rand rng{210}; // small 4 byte random engine, 210E!!!
     std::normal_distribution<double> bell{0.0, 1.0}; // shapes them into a bell curve, center and typical distance from it
